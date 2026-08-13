@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Misión Espacial IT</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     FONDO ESPACIAL ANIMADO (visible en todas las pantallas)
+============================================================ -->
+<div class="space-bg" id="spaceBg">
+  <div class="stars stars-small"></div>
+  <div class="stars stars-medium"></div>
+  <div class="stars stars-large"></div>
+  <div class="planet planet-1"></div>
+  <div class="planet planet-2"></div>
+  <div class="satellite-bg">🛰️</div>
+</div>
+
+<!-- ============================================================
+     BARRA DE PROGRESO DE MISIONES (oculta en pantalla inicial/final)
+============================================================ -->
+<div class="mission-tracker" id="missionTracker">
+  <div class="tracker-step" data-step="1">
+    <div class="tracker-dot">1</div>
+    <span class="tracker-label">Robot</span>
+  </div>
+  <div class="tracker-line" data-line="1"></div>
+  <div class="tracker-step" data-step="2">
+    <div class="tracker-dot">2</div>
+    <span class="tracker-label">Nave</span>
+  </div>
+  <div class="tracker-line" data-line="2"></div>
+  <div class="tracker-step" data-step="3">
+    <div class="tracker-dot">3</div>
+    <span class="tracker-label">Virus</span>
+  </div>
+  <div class="tracker-line" data-line="3"></div>
+  <div class="tracker-step" data-step="4">
+    <div class="tracker-dot">4</div>
+    <span class="tracker-label">Datos</span>
+  </div>
+  <div class="tracker-line" data-line="4"></div>
+  <div class="tracker-step" data-step="5">
+    <div class="tracker-dot">5</div>
+    <span class="tracker-label">Base</span>
+  </div>
+</div>
+
+<!-- ============================================================
+     TEMPORIZADOR DE MISIÓN (oculto fuera de las misiones)
+============================================================ -->
+<div class="timer-badge" id="timerBadge">⏱️ 00:00</div>
+
+<!-- ============================================================
+     PANTALLA 0: BIENVENIDA
+============================================================ -->
+<section class="screen screen-active" id="screen-welcome">
+  <div class="welcome-card">
+    <div class="mascot-wrap">
+      <div class="mascot" id="mascot">🤖</div>
+      <div class="mascot-shadow"></div>
+    </div>
+    <h1 class="title-game">MISIÓN ESPACIAL <span class="title-accent">IT</span></h1>
+    <p class="welcome-msg">¡Bienvenido, futuro Ingeniero Espacial!</p>
+
+    <span class="avatar-label">Elige tu avatar</span>
+    <div class="avatar-picker" id="avatarPicker" role="radiogroup" aria-label="Elige tu avatar">
+      <button type="button" class="avatar-option selected" data-avatar="🤖" role="radio" aria-checked="true" aria-label="Robot">🤖</button>
+      <button type="button" class="avatar-option" data-avatar="🧑‍🚀" role="radio" aria-checked="false" aria-label="Astronauta">🧑‍🚀</button>
+      <button type="button" class="avatar-option" data-avatar="👽" role="radio" aria-checked="false" aria-label="Alien">👽</button>
+      <button type="button" class="avatar-option" data-avatar="🐱" role="radio" aria-checked="false" aria-label="Gato espacial">🐱</button>
+      <button type="button" class="avatar-option" data-avatar="🦊" role="radio" aria-checked="false" aria-label="Zorro espacial">🦊</button>
+      <button type="button" class="avatar-option" data-avatar="🐧" role="radio" aria-checked="false" aria-label="Pingüino espacial">🐧</button>
+    </div>
+
+    <label class="name-label" for="playerName">¿Cómo te llamas?</label>
+    <input type="text" id="playerName" class="name-input" placeholder="Escribe tu nombre" maxlength="20" autocomplete="off">
+
+    <button class="btn-huge" id="btnStart" disabled>🚀 Comenzar misión</button>
+  </div>
+</section>
+
+<!-- ============================================================
+     PANTALLA INTRO DE HISTORIA
+============================================================ -->
+<section class="screen" id="screen-story">
+  <div class="story-card">
+    <div class="mascot mascot-small" id="storyMascot">🤖</div>
+    <h2 id="storyGreeting">Hola, Explorador/a.</h2>
+    <p class="story-text">La estación espacial perdió el control de sus sistemas.</p>
+    <p class="story-text">Tu misión es completar <strong>5 desafíos</strong> para salvarla y convertirte en un verdadero <strong>Ingeniero Espacial de IT</strong>.</p>
+    <button class="btn-huge" id="btnGoMission1">Iniciar Misión 1 ➜</button>
+  </div>
+</section>
+
+<!-- ============================================================
+     MISIÓN 1: PROGRAMA EL ROBOT
+============================================================ -->
+<section class="screen" id="screen-mission1">
+  <div class="mission-panel">
+    <h2 class="mission-title">🤖 Misión 1: Programa el Robot</h2>
+    <p class="mission-desc">Lleva al robot hasta el cohete. ¡Evita los asteroides!</p>
+
+    <div class="game-area">
+      <div class="grid-board" id="gridBoard"></div>
+
+      <div class="dpad">
+        <button class="dpad-btn dpad-up" data-dir="up" aria-label="Arriba">⬆️</button>
+        <div class="dpad-mid">
+          <button class="dpad-btn dpad-left" data-dir="left" aria-label="Izquierda">⬅️</button>
+          <button class="dpad-btn dpad-down" data-dir="down" aria-label="Abajo">⬇️</button>
+          <button class="dpad-btn dpad-right" data-dir="right" aria-label="Derecha">➡️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="success-overlay" id="success1">
+    <div class="success-card">
+      <div class="success-emoji">🎉</div>
+      <h2 id="success1Text">¡Excelente trabajo!</h2>
+      <p>Robot programado correctamente.</p>
+      <button class="btn-huge" id="btnGoMission2">Siguiente misión ➜</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MISIÓN 2: CONECTA LA NAVE
+============================================================ -->
+<section class="screen" id="screen-mission2">
+  <div class="mission-panel">
+    <h2 class="mission-title">🔌 Misión 2: Conecta la Nave</h2>
+    <p class="mission-desc">Arrastra cada cable hacia el conector del mismo color.</p>
+
+    <div class="wiring-area">
+      <div class="device-box device-satellite">
+        <div class="device-icon">🛰️</div>
+        <div class="ports" id="ports"></div>
+      </div>
+
+      <div class="cables-column" id="cablesColumn"></div>
+
+      <div class="device-box device-computer">
+        <div class="device-icon">💻</div>
+        <div class="connectors" id="connectors"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="success-overlay" id="success2">
+    <div class="success-card">
+      <div class="success-emoji">⚡</div>
+      <h2>Conexión restablecida.</h2>
+      <p id="success2Text">Excelente trabajo.</p>
+      <button class="btn-huge" id="btnGoMission3">Siguiente misión ➜</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MISIÓN 3: ELIMINA LOS VIRUS
+============================================================ -->
+<section class="screen" id="screen-mission3">
+  <div class="mission-panel mission-panel-full">
+    <h2 class="mission-title">🦠 Misión 3: Elimina los Virus</h2>
+    <p class="mission-desc">¡Haz clic sobre los virus para destruirlos! <span id="virusCount">0</span> / 10</p>
+
+    <div class="virus-area" id="virusArea"></div>
+  </div>
+
+  <div class="success-overlay" id="success3">
+    <div class="success-card">
+      <div class="success-emoji">🛡️</div>
+      <h2>Sistema limpio al 100%.</h2>
+      <p>¡La estación está a salvo!</p>
+      <button class="btn-huge" id="btnGoMission4">Siguiente misión ➜</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MISIÓN 4: CENTRO DE DATOS ESPACIAL
+============================================================ -->
+<section class="screen" id="screen-mission4">
+  <div class="mission-panel mission-panel-full">
+    <h2 class="mission-title">🖥️ Misión 4: Centro de Datos Espacial</h2>
+    <p class="mission-desc">Haz clic en los servidores apagados o con error para repararlos.</p>
+
+    <div class="stability-wrap">
+      <span class="stability-label">ESTABILIDAD DEL SISTEMA</span>
+      <div class="stability-bar"><div class="stability-fill" id="stabilityFill"></div></div>
+      <span class="stability-pct" id="stabilityPct">0%</span>
+    </div>
+
+    <div class="server-room" id="serverRoom">
+      <div class="server-grid" id="serverGrid"></div>
+      <div class="data-sweep" id="dataSweep"></div>
+    </div>
+  </div>
+
+  <div class="success-overlay" id="success4">
+    <div class="success-card">
+      <div class="success-emoji">💾</div>
+      <h2>Sistema restaurado.</h2>
+      <p id="success4Text">Excelente trabajo. Todos los servidores están funcionando correctamente.</p>
+      <button class="btn-huge" id="btnGoMission5">Siguiente misión ➜</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MISIÓN 5: ORGANIZA LA BASE DE DATOS ESPACIAL
+============================================================ -->
+<section class="screen" id="screen-mission5">
+  <div class="mission-panel mission-panel-full">
+    <h2 class="mission-title">🗂️ Misión 5: Organiza la Base de Datos Espacial</h2>
+    <p class="mission-desc">Arrastra cada objeto flotante hacia el portal correcto.</p>
+
+    <div class="stability-wrap">
+      <span class="stability-label">OBJETOS ORGANIZADOS</span>
+      <div class="stability-bar"><div class="stability-fill" id="sortFill"></div></div>
+      <span class="stability-pct" id="sortPct">0%</span>
+    </div>
+
+    <div class="sort-stage" id="sortStage">
+      <div class="sort-toast" id="sortToast">Inténtalo nuevamente.</div>
+
+      <div class="portal-row">
+        <div class="portal portal-tech" id="portalTech">
+          <div class="portal-ring"></div>
+          <div class="portal-icon">🖥️</div>
+          <div class="portal-label">CENTRO<br>TECNOLÓGICO</div>
+        </div>
+        <div class="portal portal-space" id="portalSpace">
+          <div class="portal-ring"></div>
+          <div class="portal-icon">🪐</div>
+          <div class="portal-label">ESTACIÓN<br>ESPACIAL</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="success-overlay" id="success5">
+    <div class="success-card">
+      <div class="success-emoji">🗂️</div>
+      <h2>Base de datos restaurada.</h2>
+      <p id="success5Text">Excelente trabajo.</p>
+      <button class="btn-huge" id="btnGoFinal">Ver resultado final ➜</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PANTALLA FINAL: ESTACIÓN RESTAURADA + CERTIFICADO
+============================================================ -->
+<section class="screen" id="screen-final">
+  <div class="final-scene" id="finalScene">
+    <div class="final-station">🛰️</div>
+    <div class="final-rocket" id="finalRocket">🚀</div>
+    <div class="final-sparks"></div>
+  </div>
+
+  <div class="certificate" id="certificate">
+    <div class="certificate-inner">
+      <div class="cert-badge">🏅</div>
+      <h3 class="cert-kicker">CERTIFICADO DE MISIÓN</h3>
+      <p class="cert-line">Felicitaciones, <strong id="certName">Explorador/a</strong>.</p>
+      <p class="cert-line">Has completado con éxito la <strong>MISIÓN ESPACIAL IT</strong>.</p>
+      <p class="cert-line">Ahora eres oficialmente un</p>
+      <h2 class="cert-title">INGENIERO ESPACIAL DE IT</h2>
+      <p class="cert-line cert-thanks">Gracias por ayudar a salvar nuestra estación espacial.<br>Nos vemos en tu próxima misión.</p>
+      <button class="btn-huge btn-badge" id="btnClaimBadge">🎖️ Reclamar insignia</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PANTALLA RANKING: TOP DE ASTRONAUTAS MÁS RÁPIDOS
+============================================================ -->
+<section class="screen" id="screen-ranking">
+  <div class="ranking-card">
+    <div class="ranking-emoji">🏆</div>
+    <h2 class="ranking-title">Ranking de Ingenieros Espaciales</h2>
+    <p class="ranking-sub">Los astronautas más rápidos en salvar la estación</p>
+
+    <ol class="ranking-list" id="rankingList"></ol>
+
+    <button class="btn-huge" id="btnRankingRestart">🔄 Nueva misión (<span id="restartCountdown">15</span>s)</button>
+  </div>
+</section>
+
+<!-- ============================================================
+     AUDIO — Coloca los archivos .mp3/.wav en assets/sounds/
+     con estos nombres exactos para activar el sonido.
+============================================================ -->
+<audio id="sfx-move" src="assets/sounds/move.mp3" preload="none"></audio>
+<audio id="sfx-success" src="assets/sounds/success.mp3" preload="none"></audio>
+<audio id="sfx-cable" src="assets/sounds/cable-connect.mp3" preload="none"></audio>
+<audio id="sfx-explosion" src="assets/sounds/virus-pop.mp3" preload="none"></audio>
+<audio id="sfx-click" src="assets/sounds/click.mp3" preload="none"></audio>
+<audio id="sfx-fanfare" src="assets/sounds/fanfare.mp3" preload="none"></audio>
+<audio id="sfx-music" src="assets/sounds/background-music.mp3" preload="none" loop></audio>
+<audio id="sfx-repair" src="assets/sounds/repair.mp3" preload="none"></audio>
+<audio id="sfx-sort" src="assets/sounds/sort-correct.mp3" preload="none"></audio>
+<audio id="sfx-error" src="assets/sounds/error.mp3" preload="none"></audio>
+
+<script src="script.js"></script>
+</body>
+</html>
