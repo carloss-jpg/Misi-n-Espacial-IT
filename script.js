@@ -1,30 +1,17 @@
-/* =============================================================
-   MISIÓN ESPACIAL IT — script.js
-   Lógica completa del juego. Sin dependencias externas.
-   Organizado por módulos: Core, Sonido, Misión1, Misión2, Misión3, Final.
-============================================================= */
-
 'use strict';
 
-/* =============================================================
-   MÓDULO CORE — estado global y navegación entre pantallas
-============================================================= */
 const Game = {
   playerName: '',
-  avatar: '🤖',       // emoji elegido en la pantalla de bienvenida
-  currentMission: 0, // 0 = aún no inició, 1/2/3 = misión activa
-  startTime: null,   // marca de tiempo al iniciar la Misión 1
-  elapsedMs: 0,       // tiempo total al completar la Misión 5
+  avatar: '🤖',      
+  currentMission: 0, 
+  startTime: null,  
+  elapsedMs: 0,       
   timerInterval: null,
 };
 
 function $(selector) { return document.querySelector(selector); }
 function $all(selector) { return Array.from(document.querySelectorAll(selector)); }
 
-/**
- * Muestra una pantalla por su id y oculta el resto.
- * Todas las secciones .screen comparten este sistema simple de vistas.
- */
 function showScreen(id) {
   $all('.screen').forEach(s => {
     s.classList.remove('screen-active');
@@ -33,7 +20,6 @@ function showScreen(id) {
   target.classList.add('screen-active');
 }
 
-/** Actualiza los puntos (dot) y líneas del rastreador de misiones superior. */
 function updateTracker(missionNumber) {
   const tracker = $('#missionTracker');
   tracker.classList.add('tracker-visible');
@@ -50,12 +36,6 @@ function updateTracker(missionNumber) {
   });
 }
 
-/* =============================================================
-   MÓDULO TEMPORIZADOR
-   Cuenta el tiempo desde que el jugador inicia la Misión 1 hasta
-   que llega a la pantalla final. Ese tiempo es el que se usa
-   para el ranking de jugadores más rápidos.
-============================================================= */
 function formatTime(ms) {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
   const minutes = Math.floor(totalSeconds / 60);
@@ -75,7 +55,6 @@ function startTimer() {
   }, 500);
 }
 
-/** Detiene el cronómetro y devuelve el tiempo total transcurrido en ms. */
 function stopTimer() {
   clearInterval(Game.timerInterval);
   Game.timerInterval = null;
@@ -84,11 +63,6 @@ function stopTimer() {
   return elapsed;
 }
 
-/* =============================================================
-   MÓDULO RANKING
-   Guarda los tiempos de finalización en localStorage (persiste
-   en el mismo navegador/dispositivo) y muestra el Top 10.
-============================================================= */
 const LEADERBOARD_KEY = 'misionEspacialIT_leaderboard';
 const LEADERBOARD_MAX = 10;
 
@@ -102,7 +76,6 @@ function getLeaderboard() {
   }
 }
 
-/** Guarda un nuevo puntaje y devuelve su posición (índice) en el Top 10, o -1 si no entró. */
 function saveScore(name, timeMs, avatar) {
   const board = getLeaderboard();
   const entry = { name: name || 'Explorador/a', timeMs, avatar: avatar || '🤖', date: Date.now() };
@@ -115,7 +88,6 @@ function saveScore(name, timeMs, avatar) {
   return trimmed.indexOf(entry);
 }
 
-/** Elimina una entrada del ranking por su marca de tiempo única y vuelve a dibujar la lista. */
 function deleteScore(date) {
   const board = getLeaderboard().filter(entry => entry.date !== date);
   try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(board)); } catch (e) { /* almacenamiento no disponible */ }
@@ -153,8 +125,6 @@ function renderRanking(highlightIndex) {
   });
 }
 
-/* Delegación de eventos: un solo listener detecta clics en cualquier
-   botón de eliminar, incluso tras volver a dibujar la lista. */
 $('#rankingList').addEventListener('click', (e) => {
   const btn = e.target.closest('.ranking-delete');
   if (!btn) return;
@@ -162,13 +132,6 @@ $('#rankingList').addEventListener('click', (e) => {
   deleteScore(Number(btn.dataset.date));
 });
 
-/* =============================================================
-   MÓDULO SONIDO
-   Los <audio> ya están declarados en index.html apuntando a
-   assets/sounds/*.mp3. Si el archivo no existe, play() falla
-   silenciosamente (capturado abajo) y el juego sigue funcionando
-   sin sonido — así el diseñador puede añadir los audios después.
-============================================================= */
 function playSfx(id) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -179,11 +142,6 @@ function playSfx(id) {
   } catch (e) { /* silencioso */ }
 }
 
-/* =============================================================
-   PANTALLA DE BIENVENIDA
-============================================================= */
-/* Selector de avatar: el jugador elige un emoji que lo representa
-   en el mascot animado, en la historia y como pieza en la Misión 1. */
 const avatarButtons = $all('.avatar-option');
 avatarButtons.forEach(btn => {
   btn.addEventListener('click', () => {
@@ -227,11 +185,6 @@ $('#btnGoMission1').addEventListener('click', () => {
   startTimer();
 });
 
-/* =============================================================
-   MISIÓN 1 — PROGRAMA EL ROBOT
-   Tablero de 6x5. El jugador mueve al robot con el D-Pad
-   evitando obstáculos (asteroides) hasta llegar al cohete.
-============================================================= */
 const Mission1 = {
   cols: 6,
   rows: 5,
@@ -344,11 +297,6 @@ $('#btnGoMission2').addEventListener('click', () => {
   Mission2.init();
 });
 
-/* =============================================================
-   MISIÓN 2 — CONECTA LA NAVE
-   4 cables de colores que se arrastran (mouse y touch) desde
-   la columna central hacia el conector del mismo color.
-============================================================= */
 const Mission2 = {
   colors: [
     { id: 'red', hex: '#FF4F4F' },
@@ -371,8 +319,6 @@ const Mission2 = {
     ports.innerHTML = '';
     connectors.innerHTML = '';
 
-    // Mezclar el orden de los conectores (destino) para que no coincida
-    // visualmente con el orden de los puertos (origen), sin afectar la lógica.
     const shuffledConnectors = [...this.colors].sort(() => Math.random() - 0.5);
 
     this.colors.forEach(color => {
@@ -416,9 +362,6 @@ const Mission2 = {
       this.dragState = { cable, offsetX: clientX, offsetY: clientY, origLeft: cable.offsetLeft, origTop: cable.offsetTop };
     };
 
-    // Devuelve el elemento bajo el cursor ignorando el propio cable que se
-    // está arrastrando (si no, el cable siempre se detecta a sí mismo porque
-    // queda por encima de todo con z-index alto mientras se mueve).
     const elementUnderPointer = (clientX, clientY) => {
       const prevPointerEvents = cable.style.pointerEvents;
       cable.style.pointerEvents = 'none';
@@ -514,12 +457,6 @@ $('#btnGoMission3').addEventListener('click', () => {
   Mission3.init();
 });
 
-/* =============================================================
-   MISIÓN 3 — ELIMINA LOS VIRUS
-   Virus aparecen en posiciones aleatorias dentro del área de
-   juego. Al hacer clic, explotan, suman puntos y desaparecen.
-   Meta: destruir 10 virus.
-============================================================= */
 const Mission3 = {
   target: 10,
   destroyed: 0,
@@ -613,14 +550,6 @@ $('#btnGoMission4').addEventListener('click', () => {
   Mission4.init();
 });
 
-/* =============================================================
-   MISIÓN 4 — CENTRO DE DATOS ESPACIAL
-   Cuadrícula de servidores con 3 estados (encendido / apagado /
-   error). El jugador repara haciendo clic en los que no estén en
-   verde. Algunos servidores fallan aleatoriamente por un tiempo
-   limitado para simular una avería real, y luego se detiene para
-   garantizar que la misión sea siempre completable a tiempo.
-============================================================= */
 const Mission4 = {
   total: 14,
   servers: [],
@@ -732,12 +661,6 @@ $('#btnGoMission5').addEventListener('click', () => {
   Mission5.init();
 });
 
-/* =============================================================
-   MISIÓN 5 — ORGANIZA LA BASE DE DATOS ESPACIAL
-   Objetos flotantes que el jugador arrastra (mouse y touch) hacia
-   uno de los dos portales según su categoría. Reutiliza la misma
-   técnica de arrastre validada en la Misión 2 (Conecta la Nave).
-============================================================= */
 const Mission5 = {
   techItems: [
     { icon: '💻', name: 'Laptop' },
@@ -954,9 +877,6 @@ $('#btnGoFinal').addEventListener('click', () => {
   Final.init();
 });
 
-/* =============================================================
-   PANTALLA FINAL — animación de la estación + certificado
-============================================================= */
 const Final = {
   init() {
     playSfx('sfx-fanfare');
@@ -988,12 +908,6 @@ $('#btnClaimBadge').addEventListener('click', () => {
   startRestartCountdown();
 });
 
-/* =============================================================
-   PANTALLA RANKING — reinicio automático
-   Muestra el Top 10 y regresa solo a la pantalla de bienvenida
-   tras unos segundos, dejando el kiosko listo para el siguiente
-   jugador. El botón permite saltarse la espera.
-============================================================= */
 const RESTART_SECONDS = 15;
 let restartCountdownInterval = null;
 
